@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SkyStudy · Study Voyages</title>
+<style>
+:root{
+  --bg1:#bfe3ff;--bg2:#fff4e0;--ink:#1d2b3a;--card:#ffffffee;--accent:#ff8a2b;--accent2:#ff5e3a;--muted:#6b7c8f;--line:#e3ebf3;
+  --win1:#6cc0ff;--win2:#d6f0ff;
+}
+body.ship{
+  --bg1:#9fd8d0;--bg2:#e9f7f4;--accent:#0e9aa7;--accent2:#066b8a;--win1:#2a8fbd;--win2:#bfe9f2;
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));padding-bottom:40px;transition:background .5s}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--line),0 0 0 1px var(--line)}
+button.primary{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input{font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;width:100%;color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 10px}
+.brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.pill{background:var(--card);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-right:6px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 8px 24px rgba(30,60,100,.1);backdrop-filter:blur(6px)}
+h1{font-size:25px;line-height:1.2;margin-bottom:6px}
+h2{font-size:17px;margin-bottom:10px}
+p.sub{color:var(--muted);font-size:14px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;border-radius:16px;padding:5px;box-shadow:0 0 0 1px var(--line);margin-bottom:12px}
+.mode button{box-shadow:none;background:transparent;font-weight:700;color:var(--muted)}
+.mode button.on{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#fff}
+.globe-box{position:relative;display:flex;justify-content:center;padding:6px 0}
+#globe{width:100%;max-width:340px;aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%;box-shadow:0 12px 30px rgba(20,60,110,.28)}
+.globe-tools{position:absolute;right:4px;top:6px;display:flex;flex-direction:column;gap:6px}
+.globe-tools button{padding:6px 10px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+label.l{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin:12px 0 6px;text-transform:uppercase}
+.dest{background:#fff;border-radius:14px;padding:12px;font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.stepper{display:flex;gap:8px;align-items:center}
+.stepper button{width:46px;flex:none;font-size:20px;font-weight:800}
+.stepper input{text-align:center;font-weight:800;font-size:20px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px;text-align:center}
+.how div{background:#fff;border-radius:14px;padding:10px 6px;box-shadow:0 0 0 1px var(--line)}
+.how b{display:block;font-size:24px}
+/* ticket */
+.ticket{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(30,60,100,.16);position:relative}
+.ticket .tophd{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;padding:10px 14px;display:flex;justify-content:space-between;font-weight:800;letter-spacing:.06em}
+.ticket .route{display:flex;align-items:center;justify-content:space-between;padding:14px;font-weight:800;font-size:26px}
+.ticket .route small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.ticket .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 14px 12px;font-size:13px}
+.ticket .grid span{display:block;color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.ticket .grid b{font-size:14px}
+.ticket .cut{border-top:2px dashed var(--line);margin:0 -1px;position:relative}
+.ticket .cut:before,.ticket .cut:after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg2)}
+.ticket .cut:before{left:-9px}.ticket .cut:after{right:-9px}
+.barcode{display:flex;height:42px;gap:2px;padding:10px 14px;align-items:stretch}
+.barcode i{background:var(--ink);flex:var(--w)}
+.stamp{position:absolute;right:12px;top:54px;transform:rotate(-14deg);color:#e0452e;border:3px solid #e0452e;border-radius:10px;padding:2px 10px;font-weight:900;letter-spacing:.1em;opacity:.0}
+.ticket.arrived .stamp{opacity:.8}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions .wide{grid-column:1/-1}
+/* trip screen */
+#trip{display:none}
+.window{position:relative;height:200px;border-radius:26px;overflow:hidden;border:10px solid #f3f6fa;box-shadow:inset 0 0 0 2px #cfd8e3,0 10px 24px rgba(30,60,100,.25);background:linear-gradient(180deg,var(--win1),var(--win2))}
+.cloud{position:absolute;background:#fff;border-radius:99px;opacity:.9;animation:drift linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud:before{width:50%;height:160%;left:15%;top:-70%}.cloud:after{width:40%;height:130%;left:50%;top:-45%}
+@keyframes drift{from{transform:translateX(120%)}to{transform:translateX(-250%)}}
+.sea{display:none;position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,#1f7ea8,#0b4f73)}
+.sea:before{content:"";position:absolute;inset:-6px 0 auto;height:12px;background:radial-gradient(circle at 10px 12px,#1f7ea8 9px,transparent 10px) 0 0/22px 12px;animation:wave 3s linear infinite}
+@keyframes wave{to{background-position:22px 0}}
+body.ship .sea{display:block}
+body.ship .cloud{opacity:.6}
+.vehicle{position:absolute;font-size:40px;left:50%;top:38%;transform:translateX(-50%);animation:bob 3s ease-in-out infinite}
+body.ship .vehicle{top:36%}
+@keyframes bob{50%{transform:translate(-50%,-6px)}}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,#e9edf2,#cfd6df);transform:translateY(-100%);transition:transform .5s;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:var(--muted);font-weight:700;cursor:pointer}
+.shade.down{transform:none}
+.fox{position:absolute;right:8px;bottom:-6px;width:74px;cursor:pointer;z-index:2}
+.bubble{position:absolute;right:86px;bottom:14px;background:#fff;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.18);display:none;max-width:200px;z-index:3}
+.timer{text-align:center;padding:10px 0 4px}
+.timer small{color:var(--muted);font-weight:700;letter-spacing:.08em;font-size:12px}
+.timer .t{font-size:52px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.track{position:relative;height:12px;background:#dbe6f0;border-radius:99px;margin:20px 6px 6px}
+.track .bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+.track .pl{position:absolute;top:-14px;left:0;font-size:22px;transform:translateX(-50%)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:18px;gap:6px}
+.stats b{font-size:20px;display:block}
+.stats span{font-size:11px;color:var(--muted);font-weight:600}
+.buddies{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.buddies span{background:#fff;border-radius:99px;padding:5px 10px;font-size:13px;box-shadow:0 0 0 1px var(--line)}
+.tv{display:none;margin-top:12px;background:#121a24;border-radius:18px;padding:10px;color:#fff}
+.tv .hd{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.tv canvas{background:#fff;border-radius:10px;width:100%;touch-action:none;display:block}
+.tv .tools{display:flex;gap:8px;margin-top:8px;align-items:center}
+.tv .sw{width:24px;height:24px;border-radius:50%;padding:0;border:2px solid #fff;flex:none}
+body.focus .window,body.focus .buddyCard,body.focus .tv{opacity:.35}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,25,45,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:24px;padding:22px;max-width:420px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.modal .box h1{font-size:26px}
+.passport{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:6px}
+.passport div{background:#fff;border:2px dashed #e0452e55;color:#e0452e;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800;text-align:center;transform:rotate(-3deg)}
+.hearts{font-weight:800;color:#e0457b}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2b3a;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;display:none;z-index:30}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span id="logo">✈️</span><div>SkyStudy<small id="tagline">Study Flights · with Captain Rusty</small></div></div>
+    <div class="pill"><span class="dot"></span><span id="online">8,431</span> studying</div>
+  </header>
+
+  <!-- SETUP -->
+  <div id="setup">
+    <div class="card">
+      <div class="mode" role="tablist">
+        <button id="mFlight" class="on">✈️ Fly</button>
+        <button id="mShip">🚢 Sail</button>
+      </div>
+      <div class="globe-box">
+        <canvas id="globe"></canvas>
+        <div class="globe-tools"><button id="zin">＋</button><button id="zout">－</button><button id="spin">🌍</button></div>
+      </div>
+      <p class="sub" id="globeHint" style="text-align:center">Drag the globe · or spin it and let fate pick your flight</p>
+      <div class="actions"><button class="primary wide" id="spin2">🌍 Spin the globe</button></div>
+    </div>
+
+    <div class="card">
+      <h1 id="h1">Study as long as a flight takes ✈️</h1>
+      <p class="sub" id="h1sub">Pick where you're flying from, spin the globe, and study for the whole trip with Captain Rusty and other students.</p>
+      <label class="l">Your name</label>
+      <input id="pname" placeholder="Student" maxlength="18">
+      <label class="l" id="fromL">🏠 Flying from (your home)</label>
+      <select id="home"></select>
+      <label class="l" id="toL">You're flying to</label>
+      <div class="dest" id="dest">🌍 Spin the globe to pick</div>
+      <label class="l">⏱ How long do you actually want to study?</label>
+      <div class="stepper"><button id="minus">−</button><input id="mins" type="number" min="5" max="240" value="25"><button id="plus">+</button></div>
+      <p class="sub" style="text-align:center;margin-top:4px">minutes</p>
+      <div class="actions"><button class="primary wide" id="print" disabled>🎟 Print my boarding pass</button></div>
+    </div>
+
+    <div class="card" id="ticketCard" style="display:none">
+      <div class="ticket" id="ticket">
+        <div class="tophd"><span id="tAir">🦊 SKY AIR</span><span id="tPass">BOARDING PASS</span></div>
+        <div class="stamp">ARRIVED</div>
+        <div class="route"><div id="tFrom">—<small></small></div><div id="tIcon">✈️</div><div id="tTo" style="text-align:right">—<small></small></div></div>
+        <div class="grid">
+          <div><span>Passenger</span><b id="tName"></b></div>
+          <div><span id="tFlL">Flight</span><b id="tFl"></b></div>
+          <div><span>Date</span><b id="tDate"></b></div>
+          <div><span>Boarding</span><b id="tBoard"></b></div>
+          <div><span id="tGateL">Gate</span><b id="tGate"></b></div>
+          <div><span id="tSeatL">Seat</span><b id="tSeat"></b></div>
+          <div><span>Class</span><b id="tClass"></b></div>
+          <div><span>Study time</span><b id="tMin"></b></div>
+          <div><span>Distance</span><b id="tDist"></b></div>
+        </div>
+        <div class="cut"></div>
+        <div class="barcode" id="barcode"></div>
+      </div>
+      <div class="actions">
+        <button id="again">↩ Spin again</button>
+        <button id="call">📢 Boarding call</button>
+        <button id="examBtn">📅 Plan my exam</button>
+        <button class="primary" id="board">✈️ Board now</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <div class="how"><div><b>🌍</b>Spin the globe to get a random destination</div><div><b>🎟</b>Get your boarding pass + trip time</div><div><b>🦊</b>Study the whole trip with buddies</div></div>
+    </div>
+
+    <div class="card">
+      <h2>🛂 My passport</h2>
+      <div id="passport" class="passport"></div>
+      <p class="sub" id="passEmpty">No stamps yet — finish a trip to collect your first one!</p>
+    </div>
+  </div>
+
+  <!-- TRIP -->
+  <div id="trip">
+    <div class="card">
+      <div class="window" id="win">
+        <div class="cloud" style="width:90px;height:26px;top:20%;animation-duration:26s"></div>
+        <div class="cloud" style="width:130px;height:34px;top:48%;animation-duration:38s;animation-delay:-14s"></div>
+        <div class="cloud" style="width:70px;height:20px;top:10%;animation-duration:30s;animation-delay:-5s"></div>
+        <div class="sea"></div>
+        <div class="vehicle" id="veh">✈️</div>
+        <div class="shade" id="shade">⬇ pull shade</div>
+      </div>
+      <div style="position:relative;height:0"><div class="bubble" id="bubble"></div></div>
+      <div style="position:relative;height:0"><div style="position:absolute;right:6px;top:-90px;z-index:2" id="foxSlot"></div></div>
+      <div class="timer"><small id="slabel">STUDY TIME LEFT</small><div class="t" id="clock">00:00:00</div><small>until landing</small></div>
+      <div class="track"><div class="bar" id="bar"></div><div class="pl" id="pl">✈️</div></div>
+      <div style="text-align:right;font-size:12px;color:var(--muted);font-weight:700" id="pct">0%</div>
+      <div class="stats"><div><b id="kmLeft">0</b><span>km to go</span></div><div><b id="alt">0</b><span id="altL">ft altitude</span></div><div><b id="spd">0</b><span>km/h</span></div></div>
+      <div class="actions">
+        <button id="pause">⏸ Pause</button>
+        <button id="examBtn2">📅 Plan my exam</button>
+        <button id="belt">💺 Seatbelt sign ON · focus mode</button>
+        <button id="tvBtn">📺 Open Whiteboard</button>
+        <button class="wide" id="land">🛬 Land early</button>
+      </div>
+      <div class="tv" id="tv">
+        <div class="hd"><b>📺 Whiteboard</b><span>doodle your notes</span></div>
+        <canvas id="wb" width="460" height="240"></canvas>
+        <div class="tools"><button class="sw" style="background:#1d2b3a" data-c="#1d2b3a"></button><button class="sw" style="background:#e0452e" data-c="#e0452e"></button><button class="sw" style="background:#1f8bd8" data-c="#1f8bd8"></button><button class="sw" style="background:#2eb872" data-c="#2eb872"></button><button id="wbClear" style="padding:6px 12px;margin-left:auto">Clear</button></div>
+      </div>
+    </div>
+    <div class="card buddyCard">
+      <h2 id="buddyH">🧑‍✈️ Study buddies on board</h2>
+      <div class="buddies" id="buddies"></div>
+      <button id="heart">💖 Send hearts</button> <span class="hearts" id="hearts">0</span>
+      <p class="sub" style="margin-top:8px">Send hearts so nobody quits mid-trip.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="arrive"><div class="box">
+  <div id="aFox"></div>
+  <h1 id="aTitle">Welcome!</h1>
+  <p class="sub" id="aSub">Captain Rusty is proud of you.</p>
+  <div class="actions"><button id="save">⬇ Save ticket image</button><button class="primary" id="next">🌍 Book my next trip</button></div>
+</div></div>
+
+<div class="modal" id="exam"><div class="box">
+  <h1>📅 Plan my exam</h1>
+  <p class="sub">Work out how many study trips you need.</p>
+  <label class="l" style="text-align:left">Subject</label><input id="exSub" placeholder="e.g. Biology">
+  <label class="l" style="text-align:left">Exam date</label><input id="exDate" type="date">
+  <label class="l" style="text-align:left">Total study hours you need</label><input id="exHrs" type="number" value="20" min="1">
+  <div id="exOut" class="dest" style="margin-top:12px;display:none;text-align:left"></div>
+  <div class="actions"><button id="exClose">Close</button><button class="primary" id="exGo">Calculate</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const CITIES=[
+ // name, flag, lat, lon, port?
+ ["Mumbai","🇮🇳",19.07,72.88,1],["Delhi","🇮🇳",28.61,77.21,0],["Chennai","🇮🇳",13.08,80.27,1],["Kolkata","🇮🇳",22.57,88.36,1],["Bengaluru","🇮🇳",12.97,77.59,0],
+ ["Dubai","🇦🇪",25.2,55.27,1],["London","🇬🇧",51.5,-0.12,1],["Paris","🇫🇷",48.85,2.35,0],["Rome","🇮🇹",41.9,12.5,0],["Barcelona","🇪🇸",41.39,2.17,1],
+ ["Lisbon","🇵🇹",38.72,-9.14,1],["Istanbul","🇹🇷",41.01,28.97,1],["Cairo","🇪🇬",30.04,31.24,0],["Lagos","🇳🇬",6.52,3.38,1],["Nairobi","🇰🇪",-1.29,36.82,0],
+ ["Cape Town","🇿🇦",-33.92,18.42,1],["Moscow","🇷🇺",55.75,37.62,0],["Reykjavik","🇮🇸",64.15,-21.94,1],["New York","🇺🇸",40.71,-74.0,1],["Los Angeles","🇺🇸",34.05,-118.24,1],
+ ["Honolulu","🇺🇸",21.31,-157.86,1],["Toronto","🇨🇦",43.65,-79.38,0],["Vancouver","🇨🇦",49.28,-123.12,1],["Mexico City","🇲🇽",19.43,-99.13,0],["Lima","🇵🇪",-12.05,-77.04,1],
+ ["Rio de Janeiro","🇧🇷",-22.9,-43.17,1],["Buenos Aires","🇦🇷",-34.6,-58.38,1],["Singapore","🇸🇬",1.35,103.82,1],["Bangkok","🇹🇭",13.75,100.5,0],["Hong Kong","🇭🇰",22.32,114.17,1],
+ ["Tokyo","🇯🇵",35.68,139.69,1],["Seoul","🇰🇷",37.57,126.98,0],["Sydney","🇦🇺",-33.87,151.21,1],["Auckland","🇳🇿",-36.85,174.76,1]
+];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode="flight"; // flight | ship
+let homeIdx=null,destIdx=null,minutes=25,trip=null,timer=null;
+const R=6371;
+function dist(a,b){const t=Math.PI/180,A=CITIES[a],B=CITIES[b];const dLat=(B[2]-A[2])*t,dLon=(B[3]-A[3])*t;const x=Math.sin(dLat/2)**2+Math.cos(A[2]*t)*Math.cos(B[2]*t)*Math.sin(dLon/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(x)))}
+const ok=i=>mode==="flight"||CITIES[i][4];
+const pad=n=>String(n).padStart(2,"0");
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)}
+
+/* ---------- Mascot ---------- */
+function fox(size,mood){
+  const eye=mood==="wink"?'<path d="M62 52q5-5 10 0" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="67" cy="52" r="4" fill="#3a2418"/>';
+  const hat=mode==="ship"?'<path d="M26 26q36-30 72 0l-6 8H32z" fill="#1c3b5a"/><rect x="52" y="14" width="20" height="6" rx="2" fill="#f4c542"/>':'<path d="M26 26q36-30 72 0l-6 8H32z" fill="#27415f"/><rect x="52" y="14" width="20" height="6" rx="2" fill="#f4c542"/>';
+  return `<svg width="${size}" viewBox="0 0 124 124"><path d="M14 18l26 24-18 26z" fill="#ff8a2b"/><path d="M110 18L84 42l18 26z" fill="#ff8a2b"/><ellipse cx="62" cy="72" rx="46" ry="38" fill="#ff8a2b"/><path d="M62 108c-22 0-34-14-36-30 14 10 22 8 36 8s22 2 36-8c-2 16-14 30-36 30z" fill="#fff"/><circle cx="57" cy="52" r="0"/><circle cx="52" cy="52" r="4" fill="#3a2418"/>${eye}<ellipse cx="62" cy="76" rx="6" ry="4.5" fill="#3a2418"/><path d="M54 86q8 8 16 0" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"/>${hat}</svg>`;
+}
+
+/* ---------- Globe ---------- */
+const cv=$("#globe"),ctx=cv.getContext("2d");
+let land=null,rot=[-20,-20],zoom=1,spinning=false,SIZE=340;
+const proj=d3.geoOrthographic().clipAngle(90).precision(.4);
+const path=d3.geoPath(proj,ctx);
+const grat=d3.geoGraticule10();
+function fit(){const dpr=window.devicePixelRatio||1;SIZE=cv.clientWidth||340;cv.width=SIZE*dpr;cv.height=SIZE*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function drawPins(){
+  const pin=(i,col,label)=>{const c=proj([CITIES[i][3],CITIES[i][2]]);const vis=d3.geoDistance([CITIES[i][3],CITIES[i][2]],[-rot[0],-rot[1]])<Math.PI/2;if(!c||!vis)return;
+    ctx.beginPath();ctx.arc(c[0],c[1],6,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.font="700 12px system-ui";ctx.fillStyle="#102236";ctx.fillText(label,c[0]+9,c[1]+4)};
+  if(homeIdx!=null)pin(homeIdx,"#2e8bff","Home");
+  if(destIdx!=null){pin(destIdx,"#ff5e3a",CITIES[destIdx][0]);
+    if(homeIdx!=null){ctx.beginPath();path({type:"LineString",coordinates:[[CITIES[homeIdx][3],CITIES[homeIdx][2]],[CITIES[destIdx][3],CITIES[destIdx][2]]]});
+      ctx.lineWidth=2.5;ctx.setLineDash(mode==="ship"?[2,6]:[7,5]);ctx.strokeStyle="#fff";ctx.stroke();ctx.setLineDash([])}}
+  // pins for all valid cities (small)
+  CITIES.forEach((c,i)=>{if(i===homeIdx||i===destIdx||!ok(i))return;const p=proj([c[3],c[2]]);if(!p||d3.geoDistance([c[3],c[2]],[-rot[0],-rot[1]])>=Math.PI/2)return;ctx.beginPath();ctx.arc(p[0],p[1],2.4,0,7);ctx.fillStyle="rgba(255,255,255,.9)";ctx.fill()});
+}
+function draw(){
+  const r=SIZE/2*.94*zoom;proj.scale(r).translate([SIZE/2,SIZE/2]).rotate(rot);
+  ctx.clearRect(0,0,SIZE,SIZE);
+  ctx.beginPath();path({type:"Sphere"});ctx.fillStyle=mode==="ship"?"#2a86b5":"#4da6ea";ctx.fill();
+  ctx.beginPath();path(grat);ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=.6;ctx.stroke();
+  if(land){ctx.beginPath();path(land);ctx.fillStyle="#7bd389";ctx.fill();ctx.strokeStyle="#4aa65c";ctx.lineWidth=.6;ctx.stroke()}
+  drawPins();
+  ctx.beginPath();path({type:"Sphere"});ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=2;ctx.stroke();
+}
+fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json").then(r=>r.json()).then(w=>{land=topojson.feature(w,w.objects.land);draw()}).catch(()=>{});
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,rot:[...rot]};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"});
+cv.addEventListener("pointermove",e=>{if(!drag||spinning)return;rot=[drag.rot[0]+(e.clientX-drag.x)*.4/zoom,Math.max(-80,Math.min(80,drag.rot[1]-(e.clientY-drag.y)*.4/zoom))];draw()});
+cv.addEventListener("pointerup",()=>{drag=null;cv.style.cursor="grab"});
+$("#zin").onclick=()=>{zoom=Math.min(1.8,zoom+.2);draw()};
+$("#zout").onclick=()=>{zoom=Math.max(.6,zoom-.2);draw()};
+function spinGlobe(){
+  if(spinning)return;
+  if(homeIdx==null){toast("Pick your home city first");return}
+  const opts=CITIES.map((_,i)=>i).filter(i=>i!==homeIdx&&ok(i));
+  const pick=opts[Math.floor(Math.random()*opts.length)];
+  spinning=true;
+  const start=[...rot],end=[-CITIES[pick][3]-360*2,-CITIES[pick][2]];
+  const t0=performance.now(),dur=2800;
+  (function tick(t){
+    const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+    rot=[start[0]+(end[0]-start[0])*e,start[1]+(end[1]-start[1])*e];draw();
+    if(k<1)requestAnimationFrame(tick);else{spinning=false;rot=[-CITIES[pick][3],-CITIES[pick][2]];setDest(pick);draw()}
+  })(t0);
+}
+$("#spin").onclick=$("#spin2").onclick=spinGlobe;
+
+/* ---------- Setup ---------- */
+function buildHome(){
+  const sel=$("#home"),prev=homeIdx;sel.innerHTML="";
+  CITIES.forEach((c,i)=>{if(mode==="ship"&&!c[4])return;const o=document.createElement("option");o.value=i;o.textContent=`${c[1]} ${c[0]}`;sel.appendChild(o)});
+  if(prev!=null&&ok(prev))sel.value=prev;else{const g=store.get("home",null);sel.value=(g!=null&&ok(g))?g:(mode==="ship"?0:1)}
+  homeIdx=+sel.value;
+}
+$("#home").onchange=e=>{homeIdx=+e.target.value;store.set("home",homeIdx);if(destIdx===homeIdx)destIdx=null;updDest();rot=[-CITIES[homeIdx][3],-CITIES[homeIdx][2]];draw()};
+function setDest(i){destIdx=i;updDest();$("#ticketCard").style.display="none"}
+function updDest(){
+  if(destIdx==null){$("#dest").textContent="🌍 Spin the globe to pick";$("#print").disabled=true;return}
+  const d=dist(homeIdx,destIdx);$("#dest").innerHTML=`${CITIES[destIdx][1]} <b>${CITIES[destIdx][0]}</b> · ${d.toLocaleString()} km`;$("#print").disabled=false;
+}
+function setMins(v){minutes=Math.max(5,Math.min(240,Math.round(v)||25));$("#mins").value=minutes}
+$("#minus").onclick=()=>setMins(minutes-5);$("#plus").onclick=()=>setMins(minutes+5);
+$("#mins").onchange=e=>setMins(+e.target.value);
+
+function setMode(m){
+  mode=m;document.body.classList.toggle("ship",m==="ship");
+  $("#mFlight").classList.toggle("on",m==="flight");$("#mShip").classList.toggle("on",m==="ship");
+  const s=m==="ship";
+  $("#logo").textContent=s?"🚢":"✈️";
+  $("#tagline").textContent=s?"Study Voyages · with Captain Rusty":"Study Flights · with Captain Rusty";
+  $("#h1").textContent=s?"Study as long as a voyage takes 🚢":"Study as long as a flight takes ✈️";
+  $("#h1sub").textContent=s?"Pick the port you're sailing from, spin the globe, and study the whole voyage with Captain Rusty and other students at sea.":"Pick where you're flying from, spin the globe, and study for the whole trip with Captain Rusty and other students in the sky.";
+  $("#fromL").textContent=s?"⚓ Sailing from (your home port)":"🏠 Flying from (your home)";
+  $("#toL").textContent=s?"You're sailing to (ports only)":"You're flying to";
+  $("#globeHint").textContent=s?"Drag the globe · or spin it and let the tides pick your port":"Drag the globe · or spin it and let fate pick your flight";
+  $("#print").textContent=s?"🎟 Print my cruise ticket":"🎟 Print my boarding pass";
+  $("#board").textContent=s?"🚢 Set sail":"✈️ Board now";
+  $("#call").textContent=s?"📢 Ship's horn":"📢 Boarding call";
+  destIdx=null;buildHome();updDest();$("#ticketCard").style.display="none";
+  rot=[-CITIES[homeIdx][3],-CITIES[homeIdx][2]];draw();
+  store.set("mode",m);
+}
+$("#mFlight").onclick=()=>setMode("flight");$("#mShip").onclick=()=>setMode("ship");
+
+/* ---------- Ticket ---------- */
+function printTicket(){
+  const s=mode==="ship",A=CITIES[homeIdx],B=CITIES[destIdx],d=dist(homeIdx,destIdx);
+  const letters="ABCDEFGHJK",rnd=n=>Math.floor(Math.random()*n);
+  const t={mode,home:homeIdx,dest:destIdx,minutes,dist:d,name:($("#pname").value||"Student").trim(),
+    no:s?"MV "+(100+rnd(900)):"SK "+(100+rnd(900)),gate:s?"Pier "+(1+rnd(12)):letters[rnd(3)]+(1+rnd(20)),
+    seat:s?"Deck "+(1+rnd(5))+" · "+(100+rnd(60)):(2+rnd(30))+letters[rnd(6)],date:new Date().toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"})};
+  store.set("name",$("#pname").value);
+  const bt=new Date(Date.now()+10*60000);t.board=pad(bt.getHours())+":"+pad(bt.getMinutes());
+  trip=t;fillTicket(t,false);$("#ticketCard").style.display="block";$("#ticketCard").scrollIntoView({behavior:"smooth"});
+}
+function fillTicket(t,arrived){
+  const s=t.mode==="ship",A=CITIES[t.home],B=CITIES[t.dest];
+  $("#tAir").textContent=s?"⚓ SKY CRUISES":"🦊 SKY AIR";$("#tPass").textContent=s?"CRUISE TICKET":"BOARDING PASS";
+  $("#tIcon").textContent=s?"🚢":"✈️";
+  $("#tFrom").innerHTML=`${A[0].slice(0,3).toUpperCase()}<small>${A[0]}</small>`;$("#tTo").innerHTML=`${B[0].slice(0,3).toUpperCase()}<small>${B[0]}</small>`;
+  $("#tName").textContent=t.name;$("#tFlL").textContent=s?"Voyage":"Flight";$("#tFl").textContent=t.no;$("#tDate").textContent=t.date;$("#tBoard").textContent=t.board;
+  $("#tGateL").textContent=s?"Pier":"Gate";$("#tGate").textContent=t.gate.replace("Pier ","");
+  $("#tSeatL").textContent=s?"Cabin":"Seat";$("#tSeat").textContent=t.seat;$("#tClass").textContent=s?"STUDY CRUISE":"STUDY+";
+  $("#tMin").textContent=t.minutes+" min";$("#tDist").textContent=t.dist.toLocaleString()+" km";
+  const bc=$("#barcode");bc.innerHTML="";for(let i=0;i<48;i++){const e=document.createElement("i");e.style.setProperty("--w",1+Math.floor(Math.random()*3));if(i%7===3)e.style.background="transparent";bc.appendChild(e)}
+  $("#ticket").classList.toggle("arrived",!!arrived);
+}
+$("#print").onclick=printTicket;
+$("#board").onclick=startTrip;
+$("#again").onclick=()=>{$("#ticketCard").style.display="none";window.scrollTo({top:0,behavior:"smooth"});spinGlobe()};
+function speak(txt){try{if(!window.speechSynthesis||trip&&trip.muted)return;const u=new SpeechSynthesisUtterance(txt);u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+$("#call").onclick=()=>{const t=trip,B=CITIES[t.dest];speak(t.mode==="ship"?`Attention students. Voyage ${t.no} to ${B[0]} is now boarding at pier ${t.gate.replace("Pier ","")}. Please have your books ready.`:`Attention students. Flight ${t.no} to ${B[0]} is now boarding at gate ${t.gate}. Please have your books ready.`);toast("📢 Announcement played")};
+
+/* ---------- Trip ---------- */
+const NAMES=["Aanya","Leo","Mei","Sam","Zara","Omar","Priya","Noah","Yuki","Ivy","Kabir","Lena","Tom","Isha","Ravi","Maya"];
+const EMO=["📚","✏️","🧠","🎧","☕","🔬","📐","🧪"];
+const CHEERS=["You're doing great! 🦊","Deep breath, keep focusing 📚","Boop! Stay on course 💪","Almost there, study star ⭐","Water break? Then back to it 💧","Tiny steps, big arrival 🌍"];
+let hearts=0,remaining=0,endAt=0,paused=false,wbColor="#1d2b3a";
+function startTrip(){
+  if(!trip)return;
+  document.body.classList.remove("focus");
+  const s=trip.mode==="ship";
+  $("#setup").style.display="none";$("#trip").style.display="block";window.scrollTo(0,0);
+  $("#veh").textContent=s?"🚢":"✈️";$("#pl").textContent=s?"🚢":"✈️";
+  $("#slabel").textContent=s?"VOYAGE TIME LEFT":"STUDY TIME LEFT";
+  $("#altL").textContent=s?"m sea depth":"ft altitude";
+  $("#buddyH").textContent=s?"🧑‍✈️ Crew mates on board":"🧑‍✈️ Study buddies on board";
+  $("#shade").textContent=s?"⬇ close porthole":"⬇ pull shade";$("#shade").classList.remove("down");
+  $("#foxSlot").innerHTML=`<div class="fox" style="position:static;width:70px" id="fx">${fox(70,"happy")}</div>`;
+  $("#fx").onclick=boop;
+  remaining=trip.minutes*60;endAt=Date.now()+remaining*1000;paused=false;$("#pause").textContent="⏸ Pause";
+  hearts=0;$("#hearts").textContent=0;
+  const n=3+Math.floor(Math.random()*4),b=$("#buddies");b.innerHTML="";
+  [...NAMES].sort(()=>Math.random()-.5).slice(0,n).forEach(x=>{const e=document.createElement("span");e.textContent=EMO[Math.floor(Math.random()*EMO.length)]+" "+x;b.appendChild(e)});
+  clearInterval(timer);timer=setInterval(tick,500);tick();
+  speak(s?"Welcome aboard. Captain Rusty speaking. Smooth seas ahead. Happy studying.":"Welcome aboard. Captain Rusty speaking. Smooth skies ahead. Happy studying.");
+}
+function tick(){
+  if(!trip)return;
+  if(!paused)remaining=Math.max(0,Math.round((endAt-Date.now())/1000));
+  const total=trip.minutes*60,p=1-remaining/total;
+  $("#clock").textContent=`${pad(Math.floor(remaining/3600))}:${pad(Math.floor(remaining%3600/60))}:${pad(remaining%60)}`;
+  $("#bar").style.width=(p*100)+"%";$("#pl").style.left=(p*100)+"%";$("#pct").textContent=Math.round(p*100)+"%";
+  $("#kmLeft").textContent=Math.round(trip.dist*(1-p)).toLocaleString();
+  if(trip.mode==="ship"){$("#alt").textContent=Math.round(Math.sin(Math.PI*Math.min(1,p*1.0))*3800+200).toLocaleString();$("#spd").textContent=paused?0:Math.round(trip.dist/(trip.minutes/60)).toLocaleString()}
+  else{const a=p<.1?p/.1:p>.9?(1-p)/.1:1;$("#alt").textContent=Math.round(35000*a).toLocaleString();$("#spd").textContent=paused?0:Math.round(trip.dist/(trip.minutes/60)).toLocaleString()}
+  if(Math.random()<.01){const b=document.querySelectorAll("#buddies span");if(b.length){}}
+  if(remaining<=0&&!paused)arrive(true);
+}
+function boop(){const b=$("#bubble");b.textContent=CHEERS[Math.floor(Math.random()*CHEERS.length)];b.style.display="block";b.style.right="90px";b.style.bottom="auto";b.style.top="-70px";b.style.position="absolute";clearTimeout(boop.h);boop.h=setTimeout(()=>b.style.display="none",2200);$("#fx").animate([{transform:"scale(1)"},{transform:"scale(1.2) rotate(-8deg)"},{transform:"scale(1)"}],{duration:350})}
+$("#pause").onclick=()=>{if(!trip)return;if(paused){endAt=Date.now()+remaining*1000;paused=false;$("#pause").textContent="⏸ Pause"}else{paused=true;$("#pause").textContent="▶ Resume"}tick()};
+$("#belt").onclick=()=>{const on=document.body.classList.toggle("focus");trip.muted=on;$("#belt").textContent=on?"💺 Seatbelt sign ON · focus mode":"🔕 Sign OFF · announcements on";if(on)speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel()};
+$("#shade").onclick=()=>$("#shade").classList.toggle("down");
+$("#heart").onclick=()=>{hearts++;$("#hearts").textContent="💖 "+hearts;$("#hearts").animate([{transform:"scale(1.4)"},{transform:"scale(1)"}],{duration:250})};
+$("#land").onclick=()=>{if(confirm(trip.mode==="ship"?"Dock early? You won't earn a stamp.":"Land early? You won't earn a stamp."))arrive(false)};
+$("#tvBtn").onclick=()=>{const t=$("#tv");const on=t.style.display!=="block";t.style.display=on?"block":"none";$("#tvBtn").textContent=on?"📺 Close Whiteboard":"📺 Open Whiteboard"};
+
+/* whiteboard */
+const wb=$("#wb"),wx=wb.getContext("2d");let wd=false;
+function wp(e){const r=wb.getBoundingClientRect();return[(e.clientX-r.left)*wb.width/r.width,(e.clientY-r.top)*wb.height/r.height]}
+wb.addEventListener("pointerdown",e=>{wd=true;wb.setPointerCapture(e.pointerId);const[p,q]=wp(e);wx.beginPath();wx.moveTo(p,q)});
+wb.addEventListener("pointermove",e=>{if(!wd)return;const[p,q]=wp(e);wx.lineTo(p,q);wx.strokeStyle=wbColor;wx.lineWidth=3;wx.lineCap="round";wx.stroke()});
+wb.addEventListener("pointerup",()=>wd=false);
+document.querySelectorAll(".sw").forEach(b=>b.onclick=()=>wbColor=b.dataset.c);
+$("#wbClear").onclick=()=>wx.clearRect(0,0,wb.width,wb.height);
+
+/* arrival */
+function arrive(done){
+  clearInterval(timer);const t=trip,B=CITIES[t.dest];
+  if(done){const pass=store.get("passport",[]);pass.push({city:B[0],flag:B[1],mode:t.mode,min:t.minutes,date:t.date});store.set("passport",pass);renderPassport();speak("We have arrived. Captain Rusty is proud of you.")}
+  $("#aFox").innerHTML=fox(110,"wink");
+  $("#aTitle").textContent=done?`Welcome to ${B[0]}! ${B[1]}`:`Docked early at ${B[0]}`;
+  $("#aSub").textContent=done?`You studied for ${t.minutes} minutes${t.mode==="ship"?" at sea":" in the sky"}. Captain Rusty is proud of you.`:"Every minute counts — next trip will be even better.";
+  $("#arrive").classList.add("show");fillTicket(t,done);
+}
+$("#next").onclick=()=>{$("#arrive").classList.remove("show");$("#trip").style.display="none";$("#setup").style.display="block";document.body.classList.remove("focus");destIdx=null;updDest();draw();window.scrollTo({top:0,behavior:"smooth"})};
+$("#save").onclick=()=>{
+  const t=trip,A=CITIES[t.home],B=CITIES[t.dest],c=document.createElement("canvas");c.width=900;c.height=360;const x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,900,360);
+  const g=x.createLinearGradient(0,0,900,0);g.addColorStop(0,t.mode==="ship"?"#0e9aa7":"#ff8a2b");g.addColorStop(1,t.mode==="ship"?"#066b8a":"#ff5e3a");x.fillStyle=g;x.fillRect(0,0,900,64);
+  x.fillStyle="#fff";x.font="800 28px system-ui";x.fillText(t.mode==="ship"?"⚓ SKY CRUISES · CRUISE TICKET":"🦊 SKY AIR · BOARDING PASS",24,42);
+  x.fillStyle="#1d2b3a";x.font="800 64px system-ui";x.fillText(A[0].slice(0,3).toUpperCase(),40,150);x.fillText(B[0].slice(0,3).toUpperCase(),600,150);
+  x.font="56px system-ui";x.fillText(t.mode==="ship"?"🚢":"✈️",390,148);
+  x.font="600 22px system-ui";x.fillStyle="#6b7c8f";x.fillText(A[0],40,182);x.fillText(B[0],600,182);
+  const f=[["Passenger",t.name],[t.mode==="ship"?"Voyage":"Flight",t.no],["Date",t.date],[t.mode==="ship"?"Cabin":"Seat",t.seat],["Study time",t.minutes+" min"],["Distance",t.dist.toLocaleString()+" km"]];
+  f.forEach((p,i)=>{const px=40+(i%3)*290,py=235+Math.floor(i/3)*70;x.fillStyle="#6b7c8f";x.font="600 16px system-ui";x.fillText(p[0].toUpperCase(),px,py);x.fillStyle="#1d2b3a";x.font="800 26px system-ui";x.fillText(p[1],px,py+30)});
+  if($("#ticket").classList.contains("arrived")){x.save();x.translate(700,300);x.rotate(-.25);x.strokeStyle="#e0452e";x.fillStyle="#e0452e";x.lineWidth=6;x.strokeRect(-90,-34,180,68);x.font="900 36px system-ui";x.textAlign="center";x.fillText("ARRIVED",0,13);x.restore()}
+  const a=document.createElement("a");a.download="my-study-ticket.png";a.href=c.toDataURL("image/png");a.click();
+};
+
+/* passport */
+function renderPassport(){
+  const p=store.get("passport",[]),box=$("#passport");box.innerHTML="";
+  p.slice(-24).forEach(s=>{const d=document.createElement("div");d.innerHTML=`${s.flag}<br>${s.city}<br><span style="font-weight:500;font-size:10px">${s.mode==="ship"?"🚢":"✈️"} ${s.min}m</span>`;box.appendChild(d)});
+  $("#passEmpty").style.display=p.length?"none":"block";
+}
+
+/* exam planner */
+function openExam(){$("#exam").classList.add("show");const d=new Date(Date.now()+14*864e5);$("#exDate").value=$("#exDate").value||d.toISOString().slice(0,10)}
+$("#examBtn").onclick=$("#examBtn2").onclick=openExam;
+$("#exClose").onclick=()=>$("#exam").classList.remove("show");
+$("#exGo").onclick=()=>{
+  const days=Math.max(1,Math.ceil((new Date($("#exDate").value)-Date.now())/864e5)),hrs=+$("#exHrs").value||1,per=Math.round(hrs/days*60);
+  const trips=Math.ceil(hrs*60/Math.max(5,minutes));
+  const o=$("#exOut");o.style.display="block";
+  o.innerHTML=`<b>${$("#exSub").value||"Your exam"}</b> is in <b>${days}</b> day${days>1?"s":""}.<br>Study about <b>${per} min/day</b> — that's <b>${trips}</b> ${mode==="ship"?"voyages":"flights"} of ${minutes} min in total.`;
+};
+
+/* online counter + init */
+setInterval(()=>{const e=$("#online");const n=parseInt(e.textContent.replace(/,/g,""))+Math.floor(Math.random()*21)-10;e.textContent=Math.max(8000,n).toLocaleString()},3500);
+$("#pname").value=store.get("name","");
+addEventListener("resize",fit);
+setMode(store.get("mode","flight"));
+renderPassport();
+requestAnimationFrame(fit);
+})();
+</script>
+</body>
+</html>
